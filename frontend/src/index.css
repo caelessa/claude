@@ -1,0 +1,42 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  font-family: 'Inter', sans-serif;
+  color: #1C1F26;
+}
+
+::selection {
+  background: #F2B705;
+  color: #14161B;
+}
+
+*:focus-visible {
+  outline: 2px solid #F2B705;
+  outline-offset: 2px;
+}
+
+.card {
+  @apply bg-white border border-black/5 rounded-xl shadow-sm;
+}
+
+.btn-primary {
+  @apply bg-asphalt-900 text-paper font-body font-medium px-4 py-2 rounded-lg hover:bg-asphalt-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed;
+}
+
+.btn-signal {
+  @apply bg-signal text-asphalt-950 font-body font-semibold px-4 py-2 rounded-lg hover:bg-signal-dark transition-colors disabled:opacity-50 disabled:cursor-not-allowed;
+}
+
+.btn-ghost {
+  @apply text-asphalt-700 font-body font-medium px-3 py-2 rounded-lg hover:bg-black/5 transition-colors;
+}
+
+.input {
+  @apply w-full border border-black/10 rounded-lg px-3 py-2 text-sm font-body bg-white focus:border-asphalt-900 outline-none;
+}
+
+.label {
+  @apply text-xs font-medium text-slate-450 uppercase tracking-wide mb-1 block;
+}

@@ -1,0 +1,115 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Cada empresa cliente do SaaS (uma locadora) e um "tenant".
+// Todo dado de negocio (veiculos, motoristas, contratos, pagamentos)
+// pertence a uma Organization e e sempre filtrado por organizationId.
+model Organization {
+  id                   String   @id @default(uuid())
+  name                 String
+  stripeCustomerId     String?  @unique
+  stripeSubscriptionId String?  @unique
+  subscriptionStatus   String   @default("trialing") // trialing | active | past_due | canceled
+  trialEndsAt          DateTime?
+  createdAt            DateTime @default(now())
+
+  users     User[]
+  vehicles  Vehicle[]
+  drivers   Driver[]
+  contracts Contract[]
+}
+
+model User {
+  id             String       @id @default(uuid())
+  name           String
+  email          String       @unique
+  passwordHash   String
+  role           String       @default("owner") // owner | admin | operador
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  createdAt      DateTime     @default(now())
+}
+
+model Vehicle {
+  id               String       @id @default(uuid())
+  organizationId   String
+  organization     Organization @relation(fields: [organizationId], references: [id])
+  plate            String
+  renavam          String?
+  chassi           String?
+  brand            String?
+  model            String?
+  manufactureYear  String?
+  modelYear        String?
+  color            String?
+  category         String?
+  ownerName        String?
+  status           String       @default("disponivel") // disponivel | alugado | manutencao
+  crlvDocumentUrl  String?
+  crlvRawText      String?
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+
+  contracts Contract[]
+
+  @@unique([organizationId, plate])
+}
+
+model Driver {
+  id              String       @id @default(uuid())
+  organizationId  String
+  organization    Organization @relation(fields: [organizationId], references: [id])
+  name            String
+  cpf             String?
+  cnhNumber       String?
+  cnhCategory     String?
+  cnhExpiration   String?
+  phone           String?
+  email           String?
+  status          String       @default("ativo") // ativo | inativo | bloqueado
+  cnhDocumentUrl  String?
+  cnhRawText      String?
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  contracts Contract[]
+
+  @@unique([organizationId, cpf])
+}
+
+model Contract {
+  id               String       @id @default(uuid())
+  organizationId   String
+  organization     Organization @relation(fields: [organizationId], references: [id])
+  vehicleId        String
+  vehicle          Vehicle      @relation(fields: [vehicleId], references: [id])
+  driverId         String
+  driver           Driver       @relation(fields: [driverId], references: [id])
+  startDate        String
+  endDate          String?
+  weeklyRentValue  Float
+  billingCycle     String       @default("semanal")
+  status           String       @default("ativo") // ativo | encerrado
+  notes            String?
+  createdAt        DateTime     @default(now())
+
+  payments Payment[]
+}
+
+model Payment {
+  id            String   @id @default(uuid())
+  contractId    String
+  contract      Contract @relation(fields: [contractId], references: [id])
+  dueDate       String
+  paidDate      String?
+  amount        Float
+  status        String   @default("pendente") // pendente | pago
+  paymentMethod String?
+  createdAt     DateTime @default(now())
+}
